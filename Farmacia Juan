@@ -1,0 +1,101 @@
+let inventario = [];
+let totalMedicamentos = 0;
+let totalVentas = 0;
+
+function registrarMedicamento(nombre, cantidad, precio) {
+    inventario[totalMedicamentos] = {
+        nombre: nombre,
+        cantidad: parseInt(cantidad),
+        precio: parseFloat(precio),
+        vendido: 0
+    };
+    totalMedicamentos++;
+    console.log("¡Medicamento guardado con éxito!");
+    mostrarMenu();
+}
+
+function consultarInventario() {
+    console.log("\n--- INVENTARIO ACTUAL ---");
+    for (let i = 0; i < totalMedicamentos; i++) {
+        console.log(
+            `${inventario[i].nombre.toUpperCase()} | Stock: ${inventario[i].cantidad} | Precio: $${inventario[i].precio}`
+        );
+    }
+    if (totalMedicamentos === 0) console.log("El inventario está vacío.");
+    mostrarMenu();
+}
+
+function venderMedicamento(nombre, cantidadVendida) {
+    let encontrado = false;
+    let cant = parseInt(cantidadVendida);
+
+    for (let i = 0; i < totalMedicamentos; i++) {
+        if (inventario[i].nombre.toLowerCase() === nombre.toLowerCase()) {
+            encontrado = true;
+            if (inventario[i].cantidad >= cant) {
+                inventario[i].cantidad -= cant;
+                inventario[i].vendido += cant;
+                totalVentas += (cant * inventario[i].precio);
+                console.log(`Venta realizada: $${cant * inventario[i].precio}`);
+            } else {
+                console.log("Error: No hay stock suficiente.");
+            }
+        }
+    }
+    if (!encontrado) console.log("Error: El medicamento no existe.");
+    mostrarMenu();
+}
+
+
+function mostrarTotalVentas() {
+    console.log("\n--- RESUMEN DE VENTAS DEL DÍA ---");
+    console.log(`Monto total recaudado: $${totalVentas.toFixed(2)}`);
+    
+
+    for (let i = 0; i < totalMedicamentos; i++) {
+        if (inventario[i].vendido > 0) {
+            console.log(`- ${inventario[i].nombre}: ${inventario[i].vendido} unidades vendidas.`);
+        }
+    }
+    mostrarMenu();
+}
+
+function mostrarMenu() {
+    console.log("\n--- SISTEMA DE FARMACIA ---");
+    console.log("1. Registrar | 2. Consultar | 3. Vender | 4. Ver Total Ventas | 5. Salir");
+    process.stdout.write("Seleccione una opción: ");
+}
+
+process.stdin.on('data', (data) => {
+    let input = data.toString().trim();
+
+    if (input === '1') {
+        process.stdout.write("Nombre del medicamento: ");
+        process.stdin.once('data', (n) => {
+            process.stdout.write("Cantidad: ");
+            process.stdin.once('data', (c) => {
+                process.stdout.write("Precio: ");
+                process.stdin.once('data', (p) => {
+                    registrarMedicamento(n.toString().trim(), c.toString().trim(), p.toString().trim());
+                });
+            });
+        });
+    } else if (input === '2') {
+        consultarInventario();
+    } else if (input === '3') {
+        process.stdout.write("¿Qué desea vender?: ");
+        process.stdin.once('data', (n) => {
+            process.stdout.write("Cantidad: ");
+            process.stdin.once('data', (c) => {
+                venderMedicamento(n.toString().trim(), c.toString().trim());
+            });
+        });
+    } else if (input === '4') {
+        mostrarTotalVentas();
+    } else if (input === '5') {
+        console.log("Cerrando sistema... ¡Buen día Juan!");
+        process.exit();
+    }
+});
+
+mostrarMenu();
